@@ -1,0 +1,63 @@
+{
+  "entities": {
+    "WorkspaceRecord": {
+      "title": "WorkspaceRecord",
+      "description": "Private owner-scoped Madar record document stored under a typed collection.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the workspace owner.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "recordId": {
+          "type": "string",
+          "description": "Unique identifier matching the document ID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "collectionName": {
+          "type": "string",
+          "enum": [
+            "parties",
+            "drivers",
+            "vehicles",
+            "vehiclePartners",
+            "trips",
+            "adjustments",
+            "payments",
+            "expenses",
+            "advances",
+            "maintenanceOrders",
+            "invoices",
+            "bulkSettlements",
+            "documents",
+            "followUps",
+            "auditLogs",
+            "settings"
+          ]
+        },
+        "data": {
+          "type": "object",
+          "description": "Native structured entity map (never JSON string)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "recordId", "collectionName", "data", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/records/{recordId}": {
+      "schema": { "$ref": "WorkspaceRecord" },
+      "description": "Owner-isolated typed records for parties, drivers, vehicles, partners, trips, adjustments, payments, expenses, advances, maintenance, invoices, settlements, documents, follow-ups, audit logs, and settings."
+    }
+  }
+}

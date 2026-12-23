@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Cairo", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", "Cairo", system-ui, sans-serif;
+  --color-navy-950: #091326;
+  --color-navy-900: #0F1F3D;
+  --color-navy-800: #172E59;
+  --color-navy-700: #1F3D73;
+  --color-petrol-700: #0B5D56;
+  --color-petrol-600: #0F766E;
+  --color-petrol-500: #149187;
+  --color-canvas: #F4F6F9;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    direction: rtl;
+    background-color: #F4F6F9;
+    color: #0F1F3D;
+  }
+
+  button,
+  a,
+  select,
+  input,
+  textarea {
+    font-family: inherit;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+/* Print / PDF export rules */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 12mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #0F1F3D !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-container {
+    width: 100% !important;
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+
+  table {
+    font-size: 11px !important;
+    border-collapse: collapse !important;
+  }
+
+  th, td {
+    border-color: #CBD5E1 !important;
+    padding: 6px 8px !important;
+  }
+
+  .print-invoice-portrait {
+    size: A4 portrait;
+  }
+}

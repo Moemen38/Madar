@@ -1,0 +1,95 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidCollectionName(name) {
+      return name in [
+        'parties',
+        'drivers',
+        'vehicles',
+        'vehiclePartners',
+        'trips',
+        'adjustments',
+        'payments',
+        'expenses',
+        'advances',
+        'maintenanceOrders',
+        'invoices',
+        'bulkSettlements',
+        'documents',
+        'followUps',
+        'auditLogs',
+        'settings'
+      ];
+    }
+
+    function isValidWorkspaceRecord(data, userId, recordId) {
+      return data.keys().hasAll(['ownerId', 'recordId', 'collectionName', 'data', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'recordId', 'collectionName', 'data', 'createdAt', 'updatedAt'])
+        && data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.recordId is string
+        && data.recordId == recordId
+        && isValidId(data.recordId)
+        && data.collectionName is string
+        && isValidCollectionName(data.collectionName)
+        && data.data is map
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId}/records/{recordId} {
+      allow get: if isValidId(userId) && isValidId(recordId) && isOwner(userId);
+      allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+
+      allow create: if isValidId(userId)
+        && isValidId(recordId)
+        && isOwner(userId)
+        && isValidWorkspaceRecord(incoming(), userId, recordId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isValidId(recordId)
+        && isOwner(userId)
+        && isValidWorkspaceRecord(incoming(), userId, recordId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().recordId == existing().recordId
+        && incoming().collectionName == existing().collectionName
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['data', 'updatedAt']);
+
+      allow delete: if isValidId(userId)
+        && isValidId(recordId)
+        && isOwner(userId)
+        && existing().ownerId == request.auth.uid;
+    }
+  }
+}

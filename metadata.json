@@ -1,0 +1,6 @@
+{
+  "name": "مدار لإدارة أسطول النقل البري",
+  "description": "نظام عربي متكامل لإدارة شركة نقل بري بالرحلة، يغطي أسطول الشركة والموردين والحسابات والفواتير والشركاء والتقارير المركزية.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
